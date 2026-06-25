@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { summarizeNotes } from "./services/aiService.js";
 
 dotenv.config();
 
@@ -24,6 +25,24 @@ app.get('/api/health', (req, res) => {
 });
 
 // TODO: Add POST /api/summarize route here — this is where the secure AI call will live
+
+app.post("/api/summarize", async (req, res) => {
+  try {
+    const { notes } = req.body;
+
+    const summary = await summarizeNotes(notes);
+
+    res.json({
+      success: true,
+      data: { summary },
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
 
 app.listen(PORT, () => {
   console.log(`Backend server running on http://localhost:${PORT}`);
